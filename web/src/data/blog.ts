@@ -26,6 +26,21 @@ export const BLOG_POSTS: BlogPost[] = [
             title: 'Advance Watermarks Post-Commit Only',
             body: 'Never update ingestion state before the target transaction commits. Separating Bronze raw append from Silver MERGE lets failed runs replay safely without duplicates.',
           },
+          {
+            type: 'link',
+            source: 'Reference Architecture',
+            title: 'Delta Lake MERGE Documentation',
+            url: 'https://docs.delta.io/latest/delta-update.html',
+            description: 'Temp reference link for idempotent Delta Lake upsert semantics. Swap with your repo or notebook URL.',
+          },
+        ],
+        images: [
+          {
+            src: '/blog/cdc-medallion-flow.svg',
+            alt: 'Idempotent Bronze to Silver Delta MERGE pipeline diagram',
+            caption: 'Bronze append-only landing feeding QUALIFY deduplication and deterministic Silver MERGE (Temp Visual).',
+            context: 'Temp diagram illustrating how batch_id watermarks isolate raw Bronze capture from idempotent Silver Delta upserts. Replace web/public/blog/cdc-medallion-flow.svg with your own visual.',
+          },
         ],
       },
       {
@@ -81,6 +96,14 @@ WHEN NOT MATCHED THEN INSERT *;`,
               'Crawler and pipeline implementation capturing DOM trees, network headers, and disclosure telemetry.',
           },
         ],
+        images: [
+          {
+            src: '/blog/crawler-parquet-dedup.svg',
+            alt: 'Decoupled 100K domain crawler to Parquet and SHA-256 Spark OCR pipeline',
+            caption: 'Sharded Parquet checkpoints isolating browser network I/O from Spark OCR enrichment (Temp Visual).',
+            context: 'Temp diagram showing how sharded Parquet buffering and upstream SHA-256 creative hashing avoid re-running OCR on identical ad assets. Replace web/public/blog/crawler-parquet-dedup.svg anytime.',
+          },
+        ],
       },
       {
         heading: 'Hash Deduplication Pre-OCR',
@@ -127,6 +150,14 @@ WHEN NOT MATCHED THEN INSERT *;`,
             title: 'SALES-ANALYTICS-DASHBOARD',
             url: 'https://github.com/NIDNASSER-Abdelmajid/SALES-ANALYTICS-DASHBOARD',
             description: 'Analytical warehousing models and revenue KPIs across sales dimensions.',
+          },
+        ],
+        images: [
+          {
+            src: '/blog/erp-star-schema.svg',
+            alt: 'Multi-ERP conformed client crosswalk and Star Schema diagram',
+            caption: 'Conformed client crosswalk bridging Salesforce, Odoo, and SAP onto a single fact table (Temp Visual).',
+            context: 'Temp diagram showing how dim_client_crosswalk maps native ERP IDs while preserving full period-level reconciliation against SAP GL totals. Replace web/public/blog/erp-star-schema.svg anytime.',
           },
         ],
       },

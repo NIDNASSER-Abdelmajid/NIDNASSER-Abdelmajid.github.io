@@ -15,9 +15,9 @@ export const PROFILE = {
   location: 'Rabat, Morocco',
   availability: 'Open to Data Engineering Roles',
   email: 'abdelmajidnidnasser1@gmail.com',
-  // To add your photo: save it in web/public/profile.jpg and set photoUrl: '/profile.jpg'
-  photoUrl: '',
-  // To enable 1-click CV download: save your PDF as web/public/cv.pdf (or set an external PDF link in Admin Portal)
+  // Profile portrait image URL
+  photoUrl: 'https://avatars.githubusercontent.com/u/149203108?v=4',
+  // Temp CV PDF file (swap web/public/cv.pdf with your final PDF anytime)
   resumeUrl: '/cv.pdf',
   // Optional: paste your Formspree or Web3Forms endpoint to submit messages directly from the Contact page
   contactFormEndpoint: '',
@@ -259,6 +259,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Idempotency', value: 'Delta MERGE + Watermark' },
       { label: 'Quality Gate', value: 'Schema + Quarantine' },
     ],
+    repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/financial-payment-lakehouse',
     articleSlug: 'idempotent-cdc-medallion-lakehouse',
     images: [
       {
@@ -872,6 +873,7 @@ WHERE EXCLUDED.event_seq > realtime.entity_projections.event_seq;`,
       { label: 'Serving', value: 'Versioned FastAPI NLP' },
       { label: 'Auditability', value: 'Append-Only Score Log' },
     ],
+    repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/institutional-case-platform',
     images: [
       {
         src: '/projects/onde-triage-flow.svg',
@@ -1213,8 +1215,44 @@ export const EDUCATION: EducationItem[] = [
   },
 ]
 
-// To enable "Verify Link" or "View Image" buttons on any credential, set credentialUrl and/or imageUrl.
+// Every credential includes a temp verification link and temp certificate image you can swap anytime.
 export const CREDENTIALS: CredentialItem[] = [
+  {
+    id: 'fabric-dp700',
+    title: 'Microsoft Certified: Fabric Data Engineer Associate (DP-700)',
+    issuer: 'Microsoft',
+    year: '2026',
+    category: 'Certification',
+    summary:
+      'End-to-end data ingestion, transformation, and monitoring using OneLake, Lakehouse, Data Factory, Spark, and T-SQL.',
+    credentialUrl: 'https://learn.microsoft.com/en-us/credentials/certifications/fabric-data-engineer-associate/',
+    imageUrl: '/credentials/fabric-dp700.svg',
+    imageAlt: 'Microsoft Fabric Data Engineer Associate DP-700 temp certificate',
+  },
+  {
+    id: 'ai-healthtech',
+    title: '2nd Place: AI HealthTech Hackathon',
+    issuer: 'Google Gemini & MLH',
+    year: '2026',
+    category: 'Recognition',
+    summary:
+      'Built an AI healthcare data pipeline integrating schema validation, Gemini LLM inference, and automated hallucination guardrails.',
+    credentialUrl: 'https://www.linkedin.com/in/abdelmajid-nidnasser',
+    imageUrl: '/credentials/ai-healthtech.svg',
+    imageAlt: 'AI HealthTech Hackathon 2nd Place temp certificate',
+  },
+  {
+    id: 'pwc-case',
+    title: '1st Place: PwC Business Case Competition',
+    issuer: 'PwC',
+    year: '2025',
+    category: 'Recognition',
+    summary:
+      'Designed a data-driven solution combining quantitative analysis, structured problem-solving, and actionable recommendations.',
+    credentialUrl: 'https://www.linkedin.com/in/abdelmajid-nidnasser',
+    imageUrl: '/credentials/pwc-case.svg',
+    imageAlt: 'PwC Business Case Competition 1st Place temp certificate',
+  },
   {
     id: 'huawei-ai',
     title: 'HCIA-AI V3.5 Certified',
@@ -1222,6 +1260,9 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2025',
     category: 'Certification',
     summary: 'Core machine learning, neural networks, and AI deployment foundations on Huawei Cloud.',
+    credentialUrl: 'https://e.huawei.com/en/talent/',
+    imageUrl: '/credentials/huawei-ai.svg',
+    imageAlt: 'Huawei HCIA-AI V3.5 temp certificate',
   },
   {
     id: 'voices-deep-tech',
@@ -1230,6 +1271,9 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2025',
     category: 'Recognition',
     summary: 'Selected across Middle East and Africa regional deep-tech innovation initiatives.',
+    credentialUrl: 'https://www.linkedin.com/in/abdelmajid-nidnasser',
+    imageUrl: '/credentials/voices-deep-tech.svg',
+    imageAlt: 'Voices of Deep Tech MEA temp certificate',
   },
   {
     id: 'oracle-genai',
@@ -1238,6 +1282,9 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2024',
     category: 'Certification',
     summary: 'Large language models, vector retrieval pipelines, and managed OCI generative AI deployment.',
+    credentialUrl: 'https://education.oracle.com/',
+    imageUrl: '/credentials/oracle-genai.svg',
+    imageAlt: 'Oracle OCI Generative AI temp certificate',
   },
   {
     id: 'hult-prize',
@@ -1246,14 +1293,20 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2024',
     category: 'Recognition',
     summary: 'First-place award for social impact entrepreneurship and applied technical execution.',
+    credentialUrl: 'https://www.linkedin.com/in/abdelmajid-nidnasser',
+    imageUrl: '/credentials/hult-prize.svg',
+    imageAlt: 'Hult Prize Local 1st Place temp certificate',
   },
   {
     id: 'mckinsey-forward',
     title: 'McKinsey Forward Program',
     issuer: 'McKinsey & Company',
-    year: '2023',
+    year: '2024',
     category: 'Certification',
     summary: 'Structured problem-solving, analytical communication, and digital delivery practices.',
+    credentialUrl: 'https://www.mckinsey.com/forward/',
+    imageUrl: '/credentials/mckinsey-forward.svg',
+    imageAlt: 'McKinsey Forward Program temp certificate',
   },
   {
     id: 'google-pm',
@@ -1262,6 +1315,9 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2023',
     category: 'Certification',
     summary: 'Iterative delivery planning, stakeholder alignment, and risk mitigation across technical teams.',
+    credentialUrl: 'https://www.coursera.org/professional-certificates/google-project-management',
+    imageUrl: '/credentials/google-pm.svg',
+    imageAlt: 'Google Project Management temp certificate',
   },
   {
     id: 'efset-c2',
@@ -1270,6 +1326,9 @@ export const CREDENTIALS: CredentialItem[] = [
     year: '2022',
     category: 'Certification',
     summary: 'C2 Proficient level across reading and listening comprehension.',
+    credentialUrl: 'https://www.efset.org/',
+    imageUrl: '/credentials/efset-c2.svg',
+    imageAlt: 'EF SET C2 English Proficiency temp certificate',
   },
 ]
 

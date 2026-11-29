@@ -1,0 +1,104 @@
+%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
+4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj
+6 0 obj << /Length 2863 >> stream
+BT
+/F2 16 Tf
+1 0 0 1 48 760 Tm
+(ABDELMAJID NIDNASSER) Tj
+/F1 9.5 Tf
+1 0 0 1 48 742 Tm
+(Data Engineer  |  Rabat, Morocco  |  abdelmajidnidnasser@gmail.com) Tj
+/F1 9 Tf
+1 0 0 1 48 729 Tm
+(GitHub: github.com/NIDNASSER-Abdelmajid  |  LinkedIn: linkedin.com/in/abdelmajid-nidnasser) Tj
+/F2 11 Tf
+1 0 0 1 48 709 Tm
+(EDUCATION) Tj
+/F2 9.5 Tf
+1 0 0 1 48 694 Tm
+(Engineering Degree in Computer Science - INPT \(Rabat, Morocco\) | 2022 - 2025) Tj
+/F1 9 Tf
+1 0 0 1 48 681 Tm
+(Coursework: Databases, Information Systems, Python, Data Science, Statistics, ML, AI) Tj
+/F2 9.5 Tf
+1 0 0 1 48 667 Tm
+(Preparatory Classes for Engineering Schools \(MPSI\) - Lycee Reda Slaoui | 2020 - 2022) Tj
+/F2 11 Tf
+1 0 0 1 48 647 Tm
+(EXPERIENCE) Tj
+/F2 9.5 Tf
+1 0 0 1 48 632 Tm
+(Data Engineer - Mohammed VI Polytechnic University \(Sept. 2025 - Oct. 2026\)) Tj
+/F1 9 Tf
+1 0 0 1 48 619 Tm
+(- Engineered ELT pipelines in Python/SQL into GCP Cloud Storage \(Bronze\) and BigQuery \(Gold\).) Tj
+/F1 9 Tf
+1 0 0 1 48 607 Tm
+(- Built distributed PySpark jobs on GCP Dataproc; orchestrated workflows with Airflow and Docker.) Tj
+/F1 9 Tf
+1 0 0 1 48 595 Tm
+(- Embedded SQL/PySpark data-quality gates and built Power BI SLA dashboards \(DAX\).) Tj
+/F2 9.5 Tf
+1 0 0 1 48 579 Tm
+(End-of-Study Intern - Data Engineering - UM6P College of Computing \(Jan. 2025 - Aug. 2025\)) Tj
+/F1 9 Tf
+1 0 0 1 48 566 Tm
+(- Architected web harvesting pipeline with Puppeteer, OpenCV, PySpark, GCP, and PostgreSQL.) Tj
+/F1 9 Tf
+1 0 0 1 48 554 Tm
+(- Built Power BI monitoring dashboards tracking scraper success, latency, and completeness.) Tj
+/F2 9.5 Tf
+1 0 0 1 48 538 Tm
+(Data & Business Intelligence Consultant - Leyton \(Jul. 2024 - Sep. 2024\)) Tj
+/F1 9 Tf
+1 0 0 1 48 525 Tm
+(- Built SSIS, SQL Server \(T-SQL\), and Microsoft Fabric \(Data Factory / Dataflows Gen2\) pipelines.) Tj
+/F1 9 Tf
+1 0 0 1 48 513 Tm
+(- Architected Star Schema models in Power BI using Power Query \(M\) and DAX.) Tj
+/F2 11 Tf
+1 0 0 1 48 493 Tm
+(TECHNICAL SKILLS) Tj
+/F1 9 Tf
+1 0 0 1 48 478 Tm
+(Python \(Pandas, NumPy\), SQL \(T-SQL, PostgreSQL\), PySpark, Databricks, Kafka, Airflow, Docker) Tj
+/F1 9 Tf
+1 0 0 1 48 466 Tm
+(GCP \(BigQuery, Dataproc, Cloud Storage\), Microsoft Fabric, SSIS, Power BI, DAX, Tableau) Tj
+/F1 9 Tf
+1 0 0 1 48 454 Tm
+(REST APIs, SAP, Salesforce, Odoo, PyTorch, Hugging Face, Scikit-Learn, OpenCV, NLP, OCR) Tj
+/F2 11 Tf
+1 0 0 1 48 434 Tm
+(ACHIEVEMENTS & CERTIFICATIONS) Tj
+/F1 9 Tf
+1 0 0 1 48 419 Tm
+(- Microsoft Certified: Fabric Data Engineer Associate \(DP-700\) - 2026) Tj
+/F1 9 Tf
+1 0 0 1 48 407 Tm
+(- 2nd Place - AI HealthTech Hackathon \(Google Gemini & MLH\) - 2026) Tj
+/F1 9 Tf
+1 0 0 1 48 395 Tm
+(- 1st Place - PwC Business Case Competition - 2025  |  McKinsey Forward Program - 2024) Tj
+/F1 8.5 Tf
+1 0 0 1 48 377 Tm
+([TEMP PDF PLACEHOLDER - REPLACE web/public/cv.pdf WITH YOUR ORIGINAL LATEX CV PDF]) Tj
+ET
+endstream endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000321 00000 n 
+0000000396 00000 n 
+trailer << /Size 7 /Root 1 0 R >>
+startxref
+3311
+%%EOF
