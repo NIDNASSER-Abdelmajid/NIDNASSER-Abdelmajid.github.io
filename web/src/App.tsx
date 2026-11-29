@@ -13,9 +13,9 @@ import { HomePage } from './pages/HomePage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { StackPage } from './pages/StackPage'
 
-const AdminPortal = lazy(() => import('./components/admin/AdminPortal'))
+const ConsoleGate = lazy(() => import('./components/admin/AdminPortal'))
 
-const SECTIONS: { id: Exclude<RouteMatch['page'], 'admin'>; path: string; label: string }[] = [
+const SECTIONS: { id: Exclude<RouteMatch['page'], 'gate'>; path: string; label: string }[] = [
   { id: 'home', path: '/', label: 'Overview' },
   { id: 'projects', path: '/projects', label: 'Projects' },
   { id: 'experience', path: '/experience', label: 'Experience' },
@@ -33,7 +33,7 @@ export function App() {
   const [copied, setCopied] = useState(false)
   const sectionRefs = useRef<(HTMLDivElement | null)[]>([])
 
-  const isAdminRoute = route.page === 'admin'
+  const isGateRoute = route.page === 'gate'
 
   const activeIndex = Math.max(
     0,
@@ -70,7 +70,7 @@ export function App() {
 
   // Keyboard navigation: Cmd/Ctrl+K for palette, ArrowLeft/ArrowRight to slide sections
   useEffect(() => {
-    if (isAdminRoute) return
+    if (isGateRoute) return
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -117,18 +117,16 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeIndex, isAdminRoute, navigate, paletteOpen])
+  }, [activeIndex, isGateRoute, navigate, paletteOpen])
 
-  if (isAdminRoute) {
+  if (isGateRoute) {
     return (
       <Suspense
         fallback={
-          <div className="flex min-h-screen items-center justify-center bg-neutral-50 font-mono text-xs text-neutral-500 dark:bg-neutral-950 dark:text-neutral-400">
-            Initializing security gate...
-          </div>
+          <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950" />
         }
       >
-        <AdminPortal />
+        <ConsoleGate />
       </Suspense>
     )
   }

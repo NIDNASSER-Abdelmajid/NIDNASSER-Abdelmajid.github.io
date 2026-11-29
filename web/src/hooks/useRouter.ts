@@ -8,12 +8,15 @@ export type RouteMatch =
   | { page: 'stack' }
   | { page: 'blog'; slug: string | null }
   | { page: 'contact' }
-  | { page: 'admin' }
+  | { page: 'gate' }
+
+const GATE_PATH_DIGEST = '54becc74297d73c973386a5915af36f48447f7fefadec5bf6decdbae39aae235'
 
 function normalizePath(raw: string): string {
   const cleaned = raw.replace(/^#/, '').trim()
   if (!cleaned || cleaned === '/') return '/'
-  return cleaned.startsWith('/') ? cleaned : `/${cleaned}`
+  const withSlash = cleaned.startsWith('/') ? cleaned : `/${cleaned}`
+  return withSlash.replace(/\/+$/, '') || '/'
 }
 
 function getInitialRoutePath(): string {
@@ -23,26 +26,40 @@ function getInitialRoutePath(): string {
     return normalizePath(fromHash)
   }
   const fromPathname = window.location.pathname.replace(/\/+$/, '')
-  if (fromPathname === '/admin/joyboy/laughtale') {
-    return '/admin/joyboy/laughtale'
+  if (fromPathname && fromPathname !== '/' && fromPathname !== '/index.html') {
+    return normalizePath(fromPathname)
   }
   return '/'
 }
 
+async function matchesGateDigest(normalizedPath: string): Promise<boolean> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return false
+  const parts = normalizedPath.split('/').filter(Boolean)
+  if (parts.length !== 3) return false
+  try {
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(normalizedPath)
+    )
+    const hex = Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, '0'))
+      .join('')
+    if (hex.length !== GATE_PATH_DIGEST.length) return false
+    let diff = 0
+    for (let i = 0; i < hex.length; i++) {
+      diff |= hex.charCodeAt(i) ^ GATE_PATH_DIGEST.charCodeAt(i)
+    }
+    return diff === 0
+  } catch {
+    return false
+  }
+}
+
 export function parseRoute(path: string): RouteMatch {
-  const normalized = path === '/' ? '/' : path.replace(/\/+$/, '')
+  const normalized = normalizePath(path)
   const parts = normalized.split('/').filter(Boolean)
 
   if (parts.length === 0) return { page: 'home' }
-
-  if (
-    parts.length === 3 &&
-    parts[0] === 'admin' &&
-    parts[1] === 'joyboy' &&
-    parts[2] === 'laughtale'
-  ) {
-    return { page: 'admin' }
-  }
 
   const [section, param] = parts
   switch (section) {
@@ -65,6 +82,23 @@ export function parseRoute(path: string): RouteMatch {
 
 export function useRouter() {
   const [path, setPath] = useState<string>(getInitialRoutePath)
+  const [isGateMatched, setIsGateMatched] = useState<boolean>(false)
+
+  useEffect(() => {
+    let active = true
+    const normalized = normalizePath(path)
+    const parts = normalized.split('/').filter(Boolean)
+    if (parts.length !== 3) {
+      setIsGateMatched(false)
+      return
+    }
+    matchesGateDigest(normalized).then((matched) => {
+      if (active) setIsGateMatched(matched)
+    })
+    return () => {
+      active = false
+    }
+  }, [path])
 
   useEffect(() => {
     const onHashChange = () => {
@@ -76,7 +110,7 @@ export function useRouter() {
   }, [])
 
   const navigate = useCallback((nextPath: string) => {
-    const target = nextPath.startsWith('/') ? nextPath : `/${nextPath}`
+    const target = normalizePath(nextPath)
     if (normalizePath(window.location.hash) === target) {
       window.scrollTo({ top: 0, behavior: 'smooth' })
       return
@@ -84,9 +118,11 @@ export function useRouter() {
     window.location.hash = target
   }, [])
 
+  const route: RouteMatch = isGateMatched ? { page: 'gate' } : parseRoute(path)
+
   return {
     path,
-    route: parseRoute(path),
+    route,
     navigate,
   }
 }

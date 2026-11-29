@@ -2,8 +2,8 @@ const PBKDF2_ITERATIONS = 600_000
 const SALT_BYTES = 16
 const IV_BYTES = 12
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-const VAULT_STORAGE_KEY = 'lt_sec_vault_v1'
-const LOCKOUT_STORAGE_KEY = 'lt_sec_lock_v1'
+const VAULT_STORAGE_KEY = 'lt_sec_vault_v2'
+const LOCKOUT_STORAGE_KEY = 'lt_sec_lock_v2'
 
 export const STEP_PROCESS_MS = 5_000
 export const MAX_FAILED_ATTEMPTS = 3
@@ -22,18 +22,25 @@ export interface EncryptedBlob {
   iterations: number
 }
 
+export interface KeyEncryptedBlob {
+  iv: string
+  ciphertext: string
+}
+
 export interface AdminSecurityVault {
-  version: 1
+  version: 2
   createdAt: string
   primaryEmailHash: SaltedHash
   primaryPasswordHash: SaltedHash
   encryptedTotpSecret: EncryptedBlob
-  securityQuestion: string
+  encryptedSecurityQuestion: EncryptedBlob
   securityAnswerHash: SaltedHash
   secondaryLoginHash: SaltedHash
   secondaryPasswordHash: SaltedHash
-  encryptedGithubToken?: EncryptedBlob
-  integrityDigest: string
+  dualKeySalt: string
+  macSalt: string
+  integrityMac: string
+  encryptedGithubToken?: KeyEncryptedBlob
 }
 
 export interface LockoutState {
@@ -70,6 +77,10 @@ function randomBytes(length: number): Uint8Array {
   return arr
 }
 
+export function generateSaltBase64(length = SALT_BYTES): string {
+  return bytesToBase64(randomBytes(length))
+}
+
 /**
  * Constant-time byte array comparison to mitigate timing side-channel leaks.
  */
@@ -99,19 +110,19 @@ export function normalizeAnswer(value: string): string {
 
 export function validateStrongPassword(password: string): string | null {
   if (password.length < 12) {
-    return 'Password must be at least 12 characters long.'
+    return 'Minimum 12 characters required.'
   }
   if (!/[a-z]/.test(password)) {
-    return 'Password must include at least one lowercase letter.'
+    return 'Include a lowercase letter.'
   }
   if (!/[A-Z]/.test(password)) {
-    return 'Password must include at least one uppercase letter.'
+    return 'Include an uppercase letter.'
   }
   if (!/[0-9]/.test(password)) {
-    return 'Password must include at least one digit.'
+    return 'Include a digit.'
   }
   if (!/[^A-Za-z0-9]/.test(password)) {
-    return 'Password must include at least one special character.'
+    return 'Include a special character.'
   }
   return null
 }
@@ -141,6 +152,10 @@ async function derivePbkdf2Bits(
     lengthBits
   )
   return new Uint8Array(bits)
+}
+
+export async function runDummyKdfWork(): Promise<void> {
+  await derivePbkdf2Bits('dummy-work', randomBytes(SALT_BYTES), PBKDF2_ITERATIONS, 256)
 }
 
 export async function hashSecret(
@@ -194,6 +209,47 @@ async function deriveAesGcmKey(
   )
 }
 
+export async function deriveNonExtractableSessionKey(
+  primaryPassword: string,
+  secondaryPassword: string,
+  dualKeySaltB64: string
+): Promise<CryptoKey> {
+  const combined = `${primaryPassword}\u0000${secondaryPassword}`
+  return deriveAesGcmKey(combined, base64ToBytes(dualKeySaltB64), PBKDF2_ITERATIONS)
+}
+
+export async function encryptWithSessionKey(
+  plaintext: string,
+  key: CryptoKey
+): Promise<KeyEncryptedBlob> {
+  const iv = randomBytes(IV_BYTES)
+  const cipherBuf = await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv: toArrayBuffer(iv) },
+    key,
+    new TextEncoder().encode(plaintext)
+  )
+  return {
+    iv: bytesToBase64(iv),
+    ciphertext: bytesToBase64(new Uint8Array(cipherBuf)),
+  }
+}
+
+export async function decryptWithSessionKey(
+  blob: KeyEncryptedBlob,
+  key: CryptoKey
+): Promise<string | null> {
+  try {
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: toArrayBuffer(base64ToBytes(blob.iv)) },
+      key,
+      toArrayBuffer(base64ToBytes(blob.ciphertext))
+    )
+    return new TextDecoder().decode(plainBuf)
+  } catch {
+    return null
+  }
+}
+
 export async function encryptText(
   plaintext: string,
   passphrase: string,
@@ -202,11 +258,10 @@ export async function encryptText(
   const salt = randomBytes(SALT_BYTES)
   const iv = randomBytes(IV_BYTES)
   const key = await deriveAesGcmKey(passphrase, salt, iterations)
-  const enc = new TextEncoder()
   const cipherBuf = await crypto.subtle.encrypt(
     { name: 'AES-GCM', iv: toArrayBuffer(iv) },
     key,
-    enc.encode(plaintext)
+    new TextEncoder().encode(plaintext)
   )
   return {
     salt: bytesToBase64(salt),
@@ -277,7 +332,7 @@ function base32ToBytes(base32: string): Uint8Array {
 }
 
 export function buildOtpAuthUri(secretBase32: string, accountLabel: string): string {
-  const issuer = 'NIDNASSER-Portfolio-Admin'
+  const issuer = 'Portfolio'
   const label = encodeURIComponent(`${issuer}:${accountLabel}`)
   const params = new URLSearchParams({
     secret: secretBase32,
@@ -338,40 +393,88 @@ export async function verifyTotpCode(
 }
 
 // ==========================================
-// Vault Integrity, Storage & Lockout Guards
+// Keyed HMAC-SHA-256 Vault Sealing & Storage
 // ==========================================
 
-async function computeVaultIntegrityDigest(
-  vault: Omit<AdminSecurityVault, 'integrityDigest'>
-): Promise<string> {
-  const canonical = JSON.stringify({
+function canonicalVaultPayload(vault: Omit<AdminSecurityVault, 'integrityMac'>): string {
+  return JSON.stringify({
     version: vault.version,
     createdAt: vault.createdAt,
     primaryEmailHash: vault.primaryEmailHash,
     primaryPasswordHash: vault.primaryPasswordHash,
     encryptedTotpSecret: vault.encryptedTotpSecret,
-    securityQuestion: vault.securityQuestion,
+    encryptedSecurityQuestion: vault.encryptedSecurityQuestion,
     securityAnswerHash: vault.securityAnswerHash,
     secondaryLoginHash: vault.secondaryLoginHash,
     secondaryPasswordHash: vault.secondaryPasswordHash,
+    dualKeySalt: vault.dualKeySalt,
+    macSalt: vault.macSalt,
     encryptedGithubToken: vault.encryptedGithubToken ?? null,
   })
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
-  return bytesToBase64(new Uint8Array(digest))
 }
 
-export async function sealVault(
-  unsigned: Omit<AdminSecurityVault, 'integrityDigest'>
+export async function deriveVaultMacKey(
+  primaryPassword: string,
+  secondaryPassword: string,
+  macSaltB64: string
+): Promise<CryptoKey> {
+  const combined = `${primaryPassword}\u0000${secondaryPassword}`
+  const rawBits = await derivePbkdf2Bits(combined, base64ToBytes(macSaltB64), PBKDF2_ITERATIONS, 256)
+  return crypto.subtle.importKey(
+    'raw',
+    toArrayBuffer(rawBits),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign', 'verify']
+  )
+}
+
+export async function sealVaultWithMacKey(
+  unsigned: Omit<AdminSecurityVault, 'integrityMac'>,
+  macKey: CryptoKey
 ): Promise<AdminSecurityVault> {
-  const integrityDigest = await computeVaultIntegrityDigest(unsigned)
-  return { ...unsigned, integrityDigest }
+  const canonical = canonicalVaultPayload(unsigned)
+  const macBuf = await crypto.subtle.sign('HMAC', macKey, new TextEncoder().encode(canonical))
+  return {
+    ...unsigned,
+    integrityMac: bytesToBase64(new Uint8Array(macBuf)),
+  }
 }
 
-export async function verifyVaultIntegrity(vault: AdminSecurityVault): Promise<boolean> {
-  if (!vault || vault.version !== 1 || typeof vault.integrityDigest !== 'string') return false
-  const { integrityDigest, ...rest } = vault
-  const expected = await computeVaultIntegrityDigest(rest)
-  return timingSafeStringEqual(integrityDigest, expected)
+export async function verifyVaultMac(
+  vault: AdminSecurityVault,
+  macKey: CryptoKey
+): Promise<boolean> {
+  try {
+    const { integrityMac, ...rest } = vault
+    const canonical = canonicalVaultPayload(rest)
+    const expectedMac = new Uint8Array(
+      await crypto.subtle.sign('HMAC', macKey, new TextEncoder().encode(canonical))
+    )
+    const actualMac = base64ToBytes(integrityMac)
+    return timingSafeEqual(expectedMac, actualMac)
+  } catch {
+    return false
+  }
+}
+
+export function isVaultShapeValid(parsed: unknown): parsed is AdminSecurityVault {
+  if (!parsed || typeof parsed !== 'object') return false
+  const v = parsed as Partial<AdminSecurityVault>
+  return Boolean(
+    v.version === 2 &&
+      typeof v.createdAt === 'string' &&
+      v.primaryEmailHash?.hash &&
+      v.primaryPasswordHash?.hash &&
+      v.encryptedTotpSecret?.ciphertext &&
+      v.encryptedSecurityQuestion?.ciphertext &&
+      v.securityAnswerHash?.hash &&
+      v.secondaryLoginHash?.hash &&
+      v.secondaryPasswordHash?.hash &&
+      typeof v.dualKeySalt === 'string' &&
+      typeof v.macSalt === 'string' &&
+      typeof v.integrityMac === 'string'
+  )
 }
 
 export function loadVault(): AdminSecurityVault | null {
@@ -379,20 +482,8 @@ export function loadVault(): AdminSecurityVault | null {
   try {
     const raw = window.localStorage.getItem(VAULT_STORAGE_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as AdminSecurityVault
-    if (
-      !parsed ||
-      parsed.version !== 1 ||
-      !parsed.primaryEmailHash?.hash ||
-      !parsed.primaryPasswordHash?.hash ||
-      !parsed.encryptedTotpSecret?.ciphertext ||
-      !parsed.securityAnswerHash?.hash ||
-      !parsed.secondaryLoginHash?.hash ||
-      !parsed.secondaryPasswordHash?.hash
-    ) {
-      return null
-    }
-    return parsed
+    const parsed = JSON.parse(raw) as unknown
+    return isVaultShapeValid(parsed) ? parsed : null
   } catch {
     return null
   }
@@ -407,6 +498,9 @@ export function clearVault(): void {
   if (typeof window === 'undefined') return
   window.localStorage.removeItem(VAULT_STORAGE_KEY)
   window.localStorage.removeItem(LOCKOUT_STORAGE_KEY)
+  // Also purge any legacy v1 keys
+  window.localStorage.removeItem('lt_sec_vault_v1')
+  window.localStorage.removeItem('lt_sec_lock_v1')
 }
 
 export function loadLockoutState(): LockoutState {
@@ -443,38 +537,18 @@ export function resetLockoutState(): void {
 }
 
 /**
- * Enforces a strict minimum processing duration (default 5,000ms) for every auth step
- * to throttle brute-force attacks and prevent timing side-channel leaks.
+ * Enforces a strict minimum processing duration (5,000ms) for every auth phase
+ * to throttle brute-force attempts and prevent timing side-channel leaks.
  */
 export async function runWithMinimumStepDelay<T>(
   work: () => Promise<T>,
-  minMs = STEP_PROCESS_MS,
-  onProgress?: (pct: number, remainingSeconds: number) => void
+  minMs = STEP_PROCESS_MS
 ): Promise<T> {
   const startedAt = performance.now()
-  let timer: number | undefined
-
-  if (onProgress) {
-    onProgress(0, minMs / 1000)
-    timer = window.setInterval(() => {
-      const elapsed = performance.now() - startedAt
-      const pct = Math.min(99, Math.round((elapsed / minMs) * 100))
-      const rem = Math.max(0, (minMs - elapsed) / 1000)
-      onProgress(pct, rem)
-    }, 60)
+  const result = await work()
+  const elapsed = performance.now() - startedAt
+  if (elapsed < minMs) {
+    await new Promise((resolve) => window.setTimeout(resolve, minMs - elapsed))
   }
-
-  try {
-    const result = await work()
-    const elapsed = performance.now() - startedAt
-    if (elapsed < minMs) {
-      await new Promise((resolve) => window.setTimeout(resolve, minMs - elapsed))
-    }
-    if (onProgress) onProgress(100, 0)
-    return result
-  } finally {
-    if (timer !== undefined) {
-      window.clearInterval(timer)
-    }
-  }
+  return result
 }

@@ -36,10 +36,10 @@ import type {
 } from '../../types/portfolio'
 import {
   clearVault,
-  decryptText,
-  encryptText,
+  decryptWithSessionKey,
+  encryptWithSessionKey,
   saveVault,
-  sealVault,
+  sealVaultWithMacKey,
 } from '../../utils/adminCrypto'
 import { AdminAuthGate, type AuthenticatedSession } from './AdminAuthGate'
 
@@ -119,9 +119,9 @@ function AdminDashboard({
 
   // Load previously AES-256-GCM encrypted GitHub PAT from vault if present
   useEffect(() => {
-    if (!vaultState.encryptedGithubToken || !session.sessionKeyMaterial) return
+    if (!vaultState.encryptedGithubToken) return
     let active = true
-    decryptText(vaultState.encryptedGithubToken, session.sessionKeyMaterial).then((plain) => {
+    decryptWithSessionKey(vaultState.encryptedGithubToken, session.sessionKey).then((plain) => {
       if (active && plain) {
         setGhToken(plain)
         setRememberTokenEncrypted(true)
@@ -130,7 +130,7 @@ function AdminDashboard({
     return () => {
       active = false
     }
-  }, [session.sessionKeyMaterial, vaultState.encryptedGithubToken])
+  }, [session.sessionKey, vaultState.encryptedGithubToken])
 
   const showToast = useCallback((msg: string) => {
     setToast(msg)
@@ -197,13 +197,16 @@ function AdminDashboard({
       setHasLocalDraft(true)
 
       // Optionally encrypt & store PAT inside the AES-256-GCM vault
-      if (rememberTokenEncrypted && session.sessionKeyMaterial) {
-        const encryptedToken = await encryptText(token, session.sessionKeyMaterial)
-        const { integrityDigest: _old, ...rest } = vaultState
-        const updatedVault = await sealVault({
-          ...rest,
-          encryptedGithubToken: encryptedToken,
-        })
+      if (rememberTokenEncrypted) {
+        const encryptedToken = await encryptWithSessionKey(token, session.sessionKey)
+        const { integrityMac: _old, ...rest } = vaultState
+        const updatedVault = await sealVaultWithMacKey(
+          {
+            ...rest,
+            encryptedGithubToken: encryptedToken,
+          },
+          session.macKey
+        )
         saveVault(updatedVault)
         setVaultState(updatedVault)
       }
