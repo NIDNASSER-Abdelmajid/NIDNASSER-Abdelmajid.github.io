@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 interface ProfilePhotoProps {
   name: string
   photoUrl?: string
@@ -5,15 +7,50 @@ interface ProfilePhotoProps {
 }
 
 export function ProfilePhoto({ name, photoUrl, size = 'sidebar' }: ProfilePhotoProps) {
+  const [imgError, setImgError] = useState(false)
+
+  useEffect(() => {
+    setImgError(false)
+  }, [photoUrl])
+
   const isCompact = size === 'compact'
   const frameClass = isCompact ? 'h-16 w-16 rounded-xl' : 'h-28 w-28 rounded-xl'
+  const cornerSize = isCompact ? 'h-2 w-2' : 'h-2.5 w-2.5'
+  const ringInset = isCompact ? 'inset-1.5' : 'inset-2.5'
 
-  if (photoUrl) {
+  if (photoUrl && !imgError) {
     return (
       <div
-        className={`relative overflow-hidden border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 ${frameClass}`}
+        className={`relative overflow-hidden border border-neutral-300 bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-900 ${frameClass}`}
       >
-        <img src={photoUrl} alt={name} className="h-full w-full object-cover grayscale" />
+        <img
+          src={photoUrl}
+          alt={name}
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover grayscale"
+        />
+
+        {/* Subtle inner edge contrast */}
+        <span className="pointer-events-none absolute inset-0 rounded-xl ring-1 ring-inset ring-black/15 dark:ring-white/15" />
+
+        {/* Camera viewfinder corner brackets on top of the image */}
+        <span
+          className={`pointer-events-none absolute top-1.5 left-1.5 z-10 border-t-[1.5px] border-l-[1.5px] border-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${cornerSize}`}
+        />
+        <span
+          className={`pointer-events-none absolute top-1.5 right-1.5 z-10 border-t-[1.5px] border-r-[1.5px] border-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${cornerSize}`}
+        />
+        <span
+          className={`pointer-events-none absolute bottom-1.5 left-1.5 z-10 border-b-[1.5px] border-l-[1.5px] border-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${cornerSize}`}
+        />
+        <span
+          className={`pointer-events-none absolute right-1.5 bottom-1.5 z-10 border-r-[1.5px] border-b-[1.5px] border-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] ${cornerSize}`}
+        />
+
+        {/* Circular camera viewfinder focus ring inside the frame */}
+        <span
+          className={`pointer-events-none absolute z-10 rounded-full border border-white/40 drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)] ${ringInset}`}
+        />
       </div>
     )
   }
@@ -24,10 +61,21 @@ export function ProfilePhoto({ name, photoUrl, size = 'sidebar' }: ProfilePhotoP
       className={`bg-blueprint-grid relative flex flex-col items-center justify-center overflow-hidden border border-dashed border-neutral-300 bg-neutral-100/80 text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-400 ${frameClass}`}
     >
       {/* Subtle monochrome viewfinder corner marks */}
-      <span className="pointer-events-none absolute top-1.5 left-1.5 h-2 w-2 border-t border-l border-neutral-400 dark:border-neutral-500" />
-      <span className="pointer-events-none absolute top-1.5 right-1.5 h-2 w-2 border-t border-r border-neutral-400 dark:border-neutral-500" />
-      <span className="pointer-events-none absolute bottom-1.5 left-1.5 h-2 w-2 border-b border-l border-neutral-400 dark:border-neutral-500" />
-      <span className="pointer-events-none absolute right-1.5 bottom-1.5 h-2 w-2 border-r border-b border-neutral-400 dark:border-neutral-500" />
+      <span
+        className={`pointer-events-none absolute top-1.5 left-1.5 border-t border-l border-neutral-400 dark:border-neutral-500 ${cornerSize}`}
+      />
+      <span
+        className={`pointer-events-none absolute top-1.5 right-1.5 border-t border-r border-neutral-400 dark:border-neutral-500 ${cornerSize}`}
+      />
+      <span
+        className={`pointer-events-none absolute bottom-1.5 left-1.5 border-b border-l border-neutral-400 dark:border-neutral-500 ${cornerSize}`}
+      />
+      <span
+        className={`pointer-events-none absolute right-1.5 bottom-1.5 border-r border-b border-neutral-400 dark:border-neutral-500 ${cornerSize}`}
+      />
+      <span
+        className={`pointer-events-none absolute rounded-full border border-neutral-300/70 dark:border-neutral-700/70 ${ringInset}`}
+      />
 
       <svg
         viewBox="0 0 64 64"
