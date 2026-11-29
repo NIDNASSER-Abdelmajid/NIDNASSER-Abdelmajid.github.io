@@ -191,12 +191,27 @@ export function ProjectDetailPage({
             {project.stack.map((tech) => (
               <span
                 key={tech}
-                className="rounded bg-neutral-100 px-2.5 py-1 font-mono text-xs text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+                className="rounded bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
               >
                 {tech}
               </span>
             ))}
           </div>
+
+          {project.specs && project.specs.length > 0 && (
+            <dl className="mt-6 grid grid-cols-2 gap-3 rounded-xl border border-neutral-200 bg-white/90 p-4 shadow-2xs sm:grid-cols-4 dark:border-neutral-800 dark:bg-neutral-900/60">
+              {project.specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt className="font-mono text-[10px] uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    {spec.label}
+                  </dt>
+                  <dd className="mt-1 font-mono text-xs font-semibold tabular-nums text-neutral-950 dark:text-neutral-50">
+                    {spec.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </header>
 
         <div className="divide-y divide-neutral-200 dark:divide-neutral-800">

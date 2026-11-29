@@ -17,6 +17,10 @@ export const PROFILE = {
   email: 'abdelmajidnidnasser1@gmail.com',
   // To add your photo: save it in web/public/profile.jpg and set photoUrl: '/profile.jpg'
   photoUrl: '',
+  // To enable 1-click CV download: save your PDF as web/public/cv.pdf (or set an external PDF link in Admin Portal)
+  resumeUrl: '/cv.pdf',
+  // Optional: paste your Formspree or Web3Forms endpoint to submit messages directly from the Contact page
+  contactFormEndpoint: '',
   headline: 'Designing reliable data pipelines across batch, streaming, and analytical systems.',
   summary:
     'From raw operational feeds, APIs, and distributed web crawlers to structured warehouses, analytics marts, and ML services.',
@@ -246,9 +250,15 @@ export const PROJECTS: ProjectItem[] = [
     title: 'Financial Payment Lakehouse',
     category: 'Lakehouse & ETL',
     year: '2025',
-    context: 'Databricks Medallion (Temp Showcase)',
+    context: 'Databricks Medallion Lakehouse',
     summary:
       'Metadata-driven Databricks pipeline unifying operational banking databases and payment gateway logs into governed analytical layers.',
+    specs: [
+      { label: 'Cadence', value: 'Incremental Batch' },
+      { label: 'Scope', value: '6 Payment Gateways' },
+      { label: 'Idempotency', value: 'Delta MERGE + Watermark' },
+      { label: 'Quality Gate', value: 'Schema + Quarantine' },
+    ],
     articleSlug: 'idempotent-cdc-medallion-lakehouse',
     images: [
       {
@@ -407,6 +417,12 @@ WHEN NOT MATCHED THEN
     context: 'UM6P College of Computing',
     summary:
       'Distributed crawling and enrichment platform processing DOM trees, network telemetry, and OCR signals across 100K+ websites.',
+    specs: [
+      { label: 'Cadence', value: 'Distributed Batch' },
+      { label: 'Scale', value: '100K+ Tranco Domains' },
+      { label: 'Deduplication', value: 'SHA-256 Pre-OCR Hash' },
+      { label: 'Output', value: '12 Classes / 35 Subclasses' },
+    ],
     repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/crawler-addisclosure',
     articleSlug: 'crawling-100k-domains-clean-etl',
     images: [
@@ -524,7 +540,7 @@ ORDER BY 1, total_ad_slots DESC;`,
     impact: [
       'Processed telemetry across 100K+ Tranco websites into clean, reproducible research datasets.',
       'Organized noisy web signals into 12 top categories and 35 fine-grained disclosure subcategories.',
-      'Cut duplicate OCR computation dramatically by hashing identical third-party CDN assets upstream.',
+      'Eliminated duplicate OCR execution on repeating CDN ad creatives via upstream SHA-256 content hashing.',
     ],
     stack: ['Python', 'Apache Spark', 'ETL', 'OCR', 'Crawlers'],
     decisions: [
@@ -547,6 +563,12 @@ ORDER BY 1, total_ad_slots DESC;`,
     context: 'Leyton',
     summary:
       'Automated ETL platform unifying Salesforce, Odoo, and SAP financial feeds into a governed Star Schema warehouse for executive BI.',
+    specs: [
+      { label: 'Cadence', value: 'Daily Scheduled ETL' },
+      { label: 'Sources', value: 'Salesforce, Odoo, SAP' },
+      { label: 'Modeling', value: 'Star Schema + Crosswalk' },
+      { label: 'Audit Gate', value: 'SAP GL Variance <= 0.01' },
+    ],
     repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/SALES-ANALYTICS-DASHBOARD',
     articleSlug: 'star-schema-multi-erp-warehouses',
     images: [
@@ -692,9 +714,15 @@ GROUP BY canonical_client_id, billing_month;`,
     title: 'Real-Time Kafka Event Engine',
     category: 'Streaming',
     year: '2024',
-    context: 'Distributed Systems (Temp Showcase)',
+    context: 'Distributed Streaming Architecture',
     summary:
       'Partitioned Apache Kafka event pipeline with dead-letter recovery, containerized consumers, and real-time read projections.',
+    specs: [
+      { label: 'Cadence', value: 'Sub-Second Stream' },
+      { label: 'Ordering', value: 'Entity-Keyed Partitions' },
+      { label: 'Idempotency', value: 'Sequence-Guarded Upsert' },
+      { label: 'Recovery', value: 'Manual Offset + DLQ' },
+    ],
     repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/Real-Time-Socket-Streaming',
     images: [
       {
@@ -838,6 +866,12 @@ WHERE EXCLUDED.event_seq > realtime.entity_projections.event_seq;`,
     context: "ONDE'Child",
     summary:
       'Case ingestion, privacy-safe standardization, and NLP triage pipeline powering prioritized operational workflows in PostgreSQL.',
+    specs: [
+      { label: 'Cadence', value: 'Batch + Real-Time API' },
+      { label: 'Privacy', value: 'Isolated PII Vault' },
+      { label: 'Serving', value: 'Versioned FastAPI NLP' },
+      { label: 'Auditability', value: 'Append-Only Score Log' },
+    ],
     images: [
       {
         src: '/projects/onde-triage-flow.svg',
@@ -967,6 +1001,12 @@ ORDER BY c.case_token, p.scored_at DESC;`,
     context: 'Open Source & Client Pipelines',
     summary:
       'Production Scrapy and Selenium extraction pipelines delivering validated market feeds and dynamic web catalogs to SQL and Parquet.',
+    specs: [
+      { label: 'Delivered', value: '45+ Extraction Flows' },
+      { label: 'Batch Size', value: '500-Row SQL Upserts' },
+      { label: 'Drift Guard', value: '7-Day Rolling Baseline' },
+      { label: 'Output', value: 'PostgreSQL + Parquet' },
+    ],
     repoUrl: 'https://github.com/NIDNASSER-Abdelmajid/ScrapyGram',
     images: [
       {
@@ -1082,8 +1122,8 @@ ORDER BY captured_date DESC, source_id;`,
       ],
     },
     impact: [
-      'Delivered 45+ client extraction and automation workflows with high reliability.',
-      'Cut database write overhead dramatically through batched SQL upserts and pre-load checks.',
+      'Delivered 45+ client extraction and automation workflows across dynamic JS storefronts and APIs.',
+      'Replaced row-by-row inserts with 500-row batched PostgreSQL upserts guarded by 7-day baseline drift checks.',
     ],
     stack: ['Python', 'Scrapy', 'Selenium', 'PostgreSQL', 'Pandas'],
     decisions: [

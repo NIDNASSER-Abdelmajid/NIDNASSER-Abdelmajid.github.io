@@ -164,20 +164,23 @@ export function ProjectsPage({ activeProjectId, onNavigate }: ProjectsPageProps)
                 {CATEGORIES.map((category) => {
                   const active = selectedCategory === category
                   return (
-                    <button
-                      key={category}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedCategory(category)}
-                      className={`rounded-md px-3 py-1.5 font-mono text-xs transition-colors ${
-                        active
-                          ? 'bg-neutral-950 text-neutral-50 dark:bg-neutral-50 dark:text-neutral-950'
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
-                      }`}
-                    >
-                      {category} ({categoryCounts[category]})
-                    </button>
+                      <button
+                        key={category}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setSelectedCategory(category)}
+                        className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-neutral-950 text-neutral-50 dark:bg-neutral-50 dark:text-neutral-950'
+                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-neutral-950 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-50'
+                        }`}
+                      >
+                        {category}{' '}
+                        <span className="font-mono text-[11px] tabular-nums opacity-70">
+                          ({categoryCounts[category]})
+                        </span>
+                      </button>
                   )
                 })}
               </div>
@@ -260,7 +263,7 @@ export function ProjectsPage({ activeProjectId, onNavigate }: ProjectsPageProps)
                 <article
                   key={project.id}
                   onClick={() => onNavigate(`/projects/${project.id}`)}
-                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-neutral-200 bg-white p-6 transition-all hover:border-neutral-950 sm:p-7 dark:border-neutral-800 dark:bg-neutral-900/50 dark:hover:border-neutral-400"
+                  className="group flex cursor-pointer flex-col justify-between rounded-xl border border-neutral-200 bg-white p-6 shadow-2xs transition-all hover:-translate-y-0.5 hover:border-neutral-950 hover:shadow-md sm:p-7 dark:border-neutral-800 dark:bg-neutral-900/70 dark:hover:border-neutral-400 dark:hover:shadow-black/30"
                 >
                   <div>
                     <div className="mb-4 flex items-start justify-between gap-4">

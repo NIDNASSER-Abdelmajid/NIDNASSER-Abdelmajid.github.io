@@ -256,6 +256,7 @@ export function App() {
           <div className="flex-1">
             <BlogPage
               activeSlug={route.page === 'blog' ? route.slug : null}
+              isActive={activeIndex === 5}
               onNavigate={handleNavigate}
             />
           </div>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   AlertCircle,
   ArrowLeft,
@@ -31,10 +32,11 @@ function formatReadsLabel(count: number | null): string {
 
 interface BlogPageProps {
   activeSlug: string | null
+  isActive?: boolean
   onNavigate: (path: string) => void
 }
 
-export function BlogPage({ activeSlug, onNavigate }: BlogPageProps) {
+export function BlogPage({ activeSlug, isActive = true, onNavigate }: BlogPageProps) {
   const { blogPosts: BLOG_POSTS } = usePortfolioData()
   const postSlugs = useMemo(() => BLOG_POSTS.map((p) => p.slug), [BLOG_POSTS])
   const [topic, setTopic] = useState<TopicFilter>('All')
@@ -43,7 +45,7 @@ export function BlogPage({ activeSlug, onNavigate }: BlogPageProps) {
   const [openContextMap, setOpenContextMap] = useState<Record<string, boolean>>({})
   const [zoomedImage, setZoomedImage] = useState<BlogImage | null>(null)
 
-  const readsMap = useBlogReads(postSlugs, activeSlug)
+  const readsMap = useBlogReads(postSlugs, activeSlug, isActive)
 
   useEffect(() => {
     setOpenContextMap({})
@@ -371,40 +373,43 @@ export function BlogPage({ activeSlug, onNavigate }: BlogPageProps) {
           </div>
         </div>
 
-        {/* Zoomed Blog Image Modal */}
-        {zoomedImage && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={zoomedImage.alt}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/85 p-4 backdrop-blur-xs"
-            onClick={() => setZoomedImage(null)}
-          >
+        {/* Zoomed Blog Image Modal (portaled to body to escape transformed canvas track) */}
+        {zoomedImage &&
+          typeof document !== 'undefined' &&
+          createPortal(
             <div
-              className="relative max-w-4xl overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={zoomedImage.alt}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/85 p-4 backdrop-blur-xs"
+              onClick={() => setZoomedImage(null)}
             >
-              <button
-                type="button"
-                onClick={() => setZoomedImage(null)}
-                aria-label="Close expanded image"
-                className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900/90 text-neutral-100 hover:bg-neutral-800"
+              <div
+                className="relative max-w-4xl overflow-hidden rounded-xl border border-neutral-700 bg-neutral-950 shadow-2xl"
+                onClick={(e) => e.stopPropagation()}
               >
-                <X className="h-4 w-4" strokeWidth={1.8} />
-              </button>
-              <img
-                src={zoomedImage.src}
-                alt={zoomedImage.alt}
-                className="max-h-[82vh] w-auto object-contain"
-              />
-              {zoomedImage.caption && (
-                <div className="border-t border-neutral-800 px-4 py-2.5 font-mono text-xs text-neutral-300">
-                  {zoomedImage.caption}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+                <button
+                  type="button"
+                  onClick={() => setZoomedImage(null)}
+                  aria-label="Close expanded image"
+                  className="absolute top-3 right-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900/90 text-neutral-100 hover:bg-neutral-800"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.8} />
+                </button>
+                <img
+                  src={zoomedImage.src}
+                  alt={zoomedImage.alt}
+                  className="max-h-[82vh] w-auto object-contain"
+                />
+                {zoomedImage.caption && (
+                  <div className="border-t border-neutral-800 px-4 py-2.5 font-mono text-xs text-neutral-300">
+                    {zoomedImage.caption}
+                  </div>
+                )}
+              </div>
+            </div>,
+            document.body
+          )}
       </article>
     )
   }

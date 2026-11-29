@@ -464,6 +464,33 @@ function AdminDashboard({
                     }
                   />
                 </div>
+                <div>
+                  <label className={labelCls}>Resume PDF URL (e.g. /cv.pdf)</label>
+                  <input
+                    className={`mt-1 ${inputCls}`}
+                    value={draft.profile.resumeUrl ?? ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        profile: { ...p.profile, resumeUrl: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Contact Form Endpoint (Formspree / Web3Forms)</label>
+                  <input
+                    className={`mt-1 ${inputCls}`}
+                    placeholder="https://formspree.io/f/..."
+                    value={draft.profile.contactFormEndpoint ?? ''}
+                    onChange={(e) =>
+                      updateDraft((p) => ({
+                        ...p,
+                        profile: { ...p.profile, contactFormEndpoint: e.target.value },
+                      }))
+                    }
+                  />
+                </div>
               </div>
 
               <div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowUpRight, Award, BadgeCheck, Eye, Trophy, X } from 'lucide-react'
 import { usePortfolioData } from '../data/portfolioStore'
 import type { CredentialItem } from '../types/portfolio'
@@ -140,48 +141,52 @@ export function CredentialsPage() {
         </div>
       </div>
 
-      {/* Certificate Image Lightbox Modal */}
-      {previewItem && previewItem.imageUrl && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Certificate image for ${previewItem.title}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/80 p-4 backdrop-blur-xs"
-          onClick={() => setPreviewItem(null)}
-        >
+      {/* Certificate Image Lightbox Modal (portaled to body to escape transformed canvas track) */}
+      {previewItem &&
+        previewItem.imageUrl &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="w-full max-w-3xl overflow-hidden rounded-xl border border-neutral-300 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-950"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Certificate image for ${previewItem.title}`}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-950/80 p-4 backdrop-blur-xs"
+            onClick={() => setPreviewItem(null)}
           >
-            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3.5 dark:border-neutral-800">
-              <div>
-                <div className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
-                  {previewItem.title}
+            <div
+              className="w-full max-w-3xl overflow-hidden rounded-xl border border-neutral-300 bg-white shadow-2xl dark:border-neutral-800 dark:bg-neutral-950"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-3.5 dark:border-neutral-800">
+                <div>
+                  <div className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
+                    {previewItem.title}
+                  </div>
+                  <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
+                    {previewItem.issuer} · {previewItem.year}
+                  </div>
                 </div>
-                <div className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-                  {previewItem.issuer} · {previewItem.year}
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewItem(null)}
+                  aria-label="Close certificate preview"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                >
+                  <X className="h-4 w-4" strokeWidth={1.8} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setPreviewItem(null)}
-                aria-label="Close certificate preview"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
-              >
-                <X className="h-4 w-4" strokeWidth={1.8} />
-              </button>
-            </div>
 
-            <div className="bg-neutral-100 p-4 dark:bg-neutral-900">
-              <img
-                src={previewItem.imageUrl}
-                alt={previewItem.imageAlt ?? `${previewItem.title} certificate`}
-                className="mx-auto max-h-[75vh] w-auto rounded object-contain"
-              />
+              <div className="bg-neutral-100 p-4 dark:bg-neutral-900">
+                <img
+                  src={previewItem.imageUrl}
+                  alt={previewItem.imageAlt ?? `${previewItem.title} certificate`}
+                  className="mx-auto max-h-[75vh] w-auto rounded object-contain"
+                />
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   )
 }

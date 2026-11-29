@@ -43,15 +43,16 @@ async function queryArticleCounter(
  * the user opens an article and stays actively visible on it for at least 30 seconds
  * (deduplicated with a 1-hour per-article cookie).
  */
-export function useBlogReads(slugs: string[], activeSlug: string | null) {
+export function useBlogReads(slugs: string[], activeSlug: string | null, enabled = true) {
   const [readsMap, setReadsMap] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(slugs.map((s) => [s, null]))
   )
 
   const slugsKey = slugs.join('|')
 
-  // Sync authoritative global read counts for all listed articles
+  // Sync authoritative global read counts only when the Blog section is active
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     let controller = new AbortController()
 
@@ -91,7 +92,7 @@ export function useBlogReads(slugs: string[], activeSlug: string | null) {
       document.removeEventListener('visibilitychange', onVisibility)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [slugsKey])
+  }, [slugsKey, enabled])
 
   // Record an engaged read ONLY after 30s of active visible time on the opened article
   useEffect(() => {

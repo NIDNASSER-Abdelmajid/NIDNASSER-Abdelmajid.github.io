@@ -5,6 +5,7 @@ import {
   Briefcase,
   Command,
   Database,
+  Download,
   Layers,
   Mail,
   MapPin,
@@ -91,7 +92,7 @@ export function Sidebar({
               <span>{PROFILE.location}</span>
             </div>
             <div
-              className="mt-1 flex items-center gap-1 font-mono text-xs text-neutral-500 dark:text-neutral-500"
+              className="mt-1 flex items-center gap-1 font-mono text-xs tabular-nums text-neutral-500 dark:text-neutral-500"
               title={
                 currentHourCount !== null
                   ? `Aggregated site visitors (1h cookie, 10s dwell) | ${hourLabel}: +${currentHourCount}`
@@ -119,20 +120,20 @@ export function Sidebar({
                 type="button"
                 onClick={() => handleNav(item.path)}
                 aria-current={active ? 'page' : undefined}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 font-mono text-xs transition-colors ${active
+                className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${active
                   ? 'bg-neutral-950 text-neutral-50 dark:bg-neutral-50 dark:text-neutral-950'
                   : 'text-neutral-600 hover:bg-neutral-200/60 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-50'
                   }`}
               >
                 <span className="flex items-center gap-2.5">
                   <Icon className="h-3.5 w-3.5 shrink-0" strokeWidth={1.8} />
-                  <span className="uppercase tracking-wider">{item.label}</span>
+                  <span>{item.label}</span>
                 </span>
                 <span
                   className={
                     active
-                      ? 'text-neutral-400 dark:text-neutral-600'
-                      : 'text-neutral-400 dark:text-neutral-600'
+                      ? 'font-mono text-[11px] tabular-nums text-neutral-400 dark:text-neutral-600'
+                      : 'font-mono text-[11px] tabular-nums text-neutral-400 dark:text-neutral-600'
                   }
                 >
                   {item.code}
@@ -144,7 +145,23 @@ export function Sidebar({
       </div>
 
       {/* Bottom Utility Dock */}
-      <div className="mt-6 space-y-2.5 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+      <div className="mt-6 space-y-2 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+        {PROFILE.resumeUrl && (
+          <a
+            href={PROFILE.resumeUrl}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => setMobileOpen(false)}
+            className="flex w-full items-center justify-between rounded-lg bg-neutral-950 px-3 py-2 text-xs font-medium text-neutral-50 transition-colors hover:bg-neutral-800 dark:bg-neutral-50 dark:text-neutral-950 dark:hover:bg-neutral-200"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Download className="h-3.5 w-3.5" strokeWidth={1.8} />
+              <span>Resume</span>
+            </span>
+            <span className="font-mono text-[10px] uppercase opacity-75">PDF</span>
+          </a>
+        )}
+
         <button
           type="button"
           onClick={() => {
@@ -152,13 +169,13 @@ export function Sidebar({
             onOpenPalette()
           }}
           aria-label="Open command palette"
-          className="flex w-full items-center justify-between rounded-lg border border-neutral-200 bg-white px-3 py-2 font-mono text-xs text-neutral-600 transition-colors hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-50"
+          className="flex w-full items-center justify-between rounded-lg border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-600 transition-colors hover:border-neutral-400 hover:text-neutral-950 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-neutral-50"
         >
           <span className="inline-flex items-center gap-2">
             <Command className="h-3.5 w-3.5" strokeWidth={1.8} />
             <span>Quick Jump</span>
           </span>
-          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
+          <span className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[11px] text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
             K
           </span>
         </button>

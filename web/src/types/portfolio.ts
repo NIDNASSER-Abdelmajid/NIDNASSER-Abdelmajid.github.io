@@ -65,6 +65,11 @@ export interface ProjectDiagram {
   edgeLabels: string[]
 }
 
+export interface ProjectSpec {
+  label: string
+  value: string
+}
+
 export interface ProjectItem {
   id: string
   code: string
@@ -75,6 +80,7 @@ export interface ProjectItem {
   summary: string
   impact: string[]
   stack: string[]
+  specs?: ProjectSpec[]
   repoUrl?: string
   articleSlug?: string
   images?: ProjectImage[]
